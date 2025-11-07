@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dice Game</title>
+<style>
+  body {
+    background: #222;
+    color: #fff;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    padding: 20px;
+  }
+  #diceOutput {
+    font-size: 2rem;
+    margin: 10px 0;
+  }
+  #messages {
+    margin: 20px 0;
+    font-style: italic;
+  }
+  button {
+    font-size: 1.2rem;
+    padding: 10px 20px;
+    margin: 5px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<h1>🎲 Lucky 6 🎲</h1>
+<p id="instructions">Click "Roll Dice" to play!</p>
+
+<div id="diceOutput"></div>
+<div id="messages"></div>
+<div id="stats">
+  <p>Pounds: £<span id="pounds">0</span></p>
+  <p>Time Played: <span id="timePlayed">0</span> seconds</p>
+</div>
+
+<button id="rollBtn">Roll Dice</button>
+<button id="menuBtn">Menu</button>
+
+<script>
+let pounds = 0;
+let diceSides = 0;
+let upgrade1 = false;
+let upgrade2 = false;
+let DiceMen = false;
+
+const messages1 = [
+    "Bloody hell a 6! Here's a quid for your piggy bank.",
+    "Six!",
+    "Here's a pound for getting that beauty",
+    "You are emptying my pockets quick.",
+    "!••••••!",
+    "£ gained",
+    "You're never gonna stop, are ya?",
+    "Wait here...need to pop to bank to pay ya",
+    "I know you love this game but those emojis are spamming my face",
+    "How much to pay you to quit robbing me",
+    "You are getting rich already",
+    "Woah lucky charm",
+    "Nice job",
+    "Wicked",
+    "Take a coin for that",
+    "○|○  just making faces whilst I watch you make me lighter",
+    "What do you call a piece of metal with split personalities? A bloody coin that decides to escape my wallet that's what..",
+];
+
+let startTime = Date.now();
+let lastTime = Date.now();
+let diceInterval;
+
+function updateStats() {
+    document.getElementById('pounds').textContent = pounds;
+    const secondsPlayed = Math.floor((Date.now() - startTime) / 1000);
+    document.getElementById('timePlayed').textContent = secondsPlayed;
+}
+
+function rollDice() {
+    const randomNumber = Math.floor(Math.random() * (6 + diceSides)) + 1;
+    document.getElementById('diceOutput').textContent = "🎲".repeat(randomNumber) + ` ${randomNumber}`;
+
+    // DiceMen auto cash
+    if (DiceMen) {
+        const currentTime = Date.now();
+        if (currentTime - lastTime >= 1000) {
+            pounds += 1;
+            updateStats();
+            lastTime = currentTime;
+        }
+    }
+
+    // Upgrade checks
+    if (randomNumber === 6 && !upgrade1) {
+        pounds += 1;
+        document.getElementById('messages').textContent = messages1[Math.floor(Math.random() * messages1.length)];
+        updateStats();
+    } else if (randomNumber === 7 && !upgrade2) {
+        pounds += 3;
+        document.getElementById('messages').textContent = "Lucky 7! Big bucks for you!";
+        updateStats();
+    }
+
+    if (pounds >= 25 && !upgrade1) {
+        upgrade1 = true;
+        diceSides += 1;
+        document.getElementById('messages').textContent = "Damn gotta make this harder. Upgrade: You now roll a 7-sided dice for higher rewards";
+    }
+
+    if (pounds >= 100 && !upgrade2 && !DiceMen) {
+        if (confirm("Would you like to start your own gang and hire a DiceMan for £100?")) {
+            DiceMen = true;
+            pounds -= 100;
+            document.getElementById('messages').textContent = "DiceMan hired! 💰 Automatic £1/sec added!";
+        } else {
+            document.getElementById('messages').textContent = "Very well but you won’t get this chance again brother.";
+        }
+        updateStats();
+    }
+}
+
+document.getElementById('rollBtn').addEventListener('click', rollDice);
+
+document.getElementById('menuBtn').addEventListener('click', () => {
+    const choice = prompt("Menu:\n1. View your cash\n2. View time played\n3. Return to game");
+    if (choice === "1") {
+        alert(`Pounds: £${pounds}`);
+    } else if (choice === "2") {
+        const secondsPlayed = Math.floor((Date.now() - startTime) / 1000);
+        alert(`Time Played: ${secondsPlayed} seconds`);
+    }
+});
+
+setInterval(updateStats, 1000);
+</script>
+
+</body>
+</html>
